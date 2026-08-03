@@ -54,3 +54,4 @@ export const optionalAuthenticateUser = (req: Request, _res: Response, next: Nex
   }
   next();
 };
+
