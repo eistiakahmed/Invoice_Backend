@@ -41,3 +41,4 @@ export class SalesService {
     return InvoiceService.getInvoiceById(businessId, saleId);
   }
 }
+
