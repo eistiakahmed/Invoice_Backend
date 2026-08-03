@@ -1,0 +1,17 @@
+export enum InvoiceStatus {
+  DRAFT = 'DRAFT',
+  INVOICE = 'INVOICE',
+  SENT = 'SENT',
+  VIEWED = 'VIEWED',
+  PARTIALLY_PAID = 'PARTIALLY_PAID',
+  PAID = 'PAID',
+  OVERDUE = 'OVERDUE',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum MediaFileType {
+  BUSINESS_LOGO = 'BUSINESS_LOGO',
+  SIGNATURE = 'SIGNATURE',
+  STAMP = 'STAMP',
+  ATTACHMENT = 'ATTACHMENT',
+}
