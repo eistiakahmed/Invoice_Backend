@@ -17,9 +17,20 @@ import salesRoutes from './modules/sales/sales.routes';
 import uploadRoutes from './modules/upload/upload.routes';
 import pdfRoutes from './modules/pdf/pdf.routes';
 
+import { connectDB } from './config/db';
 import { globalRateLimiter } from './common/middlewares/rate-limiter.middleware';
 
 const app: Express = express();
+
+// Ensure MongoDB database connection
+app.use(async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 // Security Middlewares
 app.use(helmet());
