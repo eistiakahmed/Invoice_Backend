@@ -85,8 +85,9 @@ const BASE_HTML_TEMPLATE = `
     .status-OVERDUE { background: #FFF1F2; color: #BE123C; border: 1.5px solid #F43F5E; }
     
     .tax-tag { display: inline-block; background: #E2E8F0; color: #334155; font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 3px; margin-top: 2px; margin-right: 4px; }
-    .text-right { text-align: right; }
-    .text-center { text-align: center; }
+    .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+    .text-left { text-align: left !important; }
 
     /* Shared validation boxes */
     .validation-box { display: flex; gap: 20px; align-items: flex-end; }
@@ -123,6 +124,8 @@ const BASE_HTML_TEMPLATE = `
     .identity-box p { color: #334155; font-size: 11px; margin-bottom: 2px; font-weight: 500; }
     .classic-items-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
     .classic-items-table th { background: {{template.primaryColor}}; color: #FFFFFF; text-align: left; padding: 9px 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .classic-items-table th.text-right, .classic-items-table td.text-right { text-align: right !important; }
+    .classic-items-table th.text-center, .classic-items-table td.text-center { text-align: center !important; }
     .classic-items-table td { padding: 10px; border-bottom: 1px solid #E2E8F0; color: #0F172A; font-weight: 500; }
     .classic-items-table tr:nth-child(even) { background-color: #F8FAFC; }
     .classic-grand-total { border-top: 2px solid {{template.primaryColor}}; border-bottom: 2px solid {{template.primaryColor}}; padding: 8px 0; font-size: 14px; font-weight: 800; color: {{template.primaryColor}}; margin-top: 6px; }
@@ -844,10 +847,6 @@ const BASE_HTML_TEMPLATE = `
           <span class="dates-val">{{formatDate invoice.issueDate}}</span>
         </div>
         <div class="dates-item">
-          <span class="dates-label">Payment Due Date</span>
-          <span class="dates-val">{{#if invoice.dueDate}}{{formatDate invoice.dueDate}}{{else}}On Receipt{{/if}}</span>
-        </div>
-        <div class="dates-item">
           <span class="dates-label">Currency</span>
           <span class="dates-val">{{invoice.currency}} (৳)</span>
         </div>
@@ -855,15 +854,12 @@ const BASE_HTML_TEMPLATE = `
 
       <div class="classic-identity-grid">
         <div class="identity-box">
-          <h4 style="border-bottom: 1px solid #CBD5E1; padding-bottom: 2px; margin-bottom: 6px;">Issued By (Vendor):</h4>
+          <h4 style="border-bottom: 1px solid #CBD5E1; padding-bottom: 2px; margin-bottom: 6px;">Issued By:</h4>
           <p style="margin-bottom: 2px;"><strong>Company Name:</strong> <span style="font-weight: 800; font-size: 12px; color: {{template.primaryColor}};">{{business.companyName}}</span></p>
-          {{#if invoice.billedBy}}
-            <p style="margin-top: 3px;"><strong>Billed By:</strong> <span style="font-weight: 700; color: #1e293b;">{{invoice.billedBy}}</span></p>
-          {{/if}}
         </div>
 
         <div class="identity-box">
-          <h4 style="border-bottom: 1px solid #CBD5E1; padding-bottom: 2px; margin-bottom: 6px;">Billed To (Client):</h4>
+          <h4 style="border-bottom: 1px solid #CBD5E1; padding-bottom: 2px; margin-bottom: 6px;">Billed To:</h4>
           <p style="margin-bottom: 2px;"><strong>Client Name:</strong> <span style="font-weight: 800; font-size: 12px; color: #0f172a;">{{client.name}}</span></p>
           {{#if client.company}}<p style="margin-bottom: 2px;"><strong>Company Name:</strong> <span style="font-weight: 700; color: #1e293b;">{{client.company}}</span></p>{{/if}}
           <p style="margin-bottom: 2px;"><strong>Address:</strong> {{client.address}}{{#if client.city}}, {{client.city}}{{/if}}</p>
@@ -874,27 +870,23 @@ const BASE_HTML_TEMPLATE = `
       <table class="classic-items-table">
         <thead>
           <tr>
-            <th>Description</th>
-            <th class="text-center">QTY</th>
-            <th class="text-right">Unit Price</th>
-            {{#if template.showDiscount}}<th class="text-right">Discount</th>{{/if}}
-            {{#if template.showTax}}<th class="text-right">VAT %</th>{{/if}}
-            <th class="text-right">Line Total</th>
+            <th style="text-align: left; padding: 9px 10px;">Description</th>
+            {{#if template.showDiscount}}<th class="text-right" style="text-align: right !important; width: 120px; padding: 9px 10px;">Disc</th>{{/if}}
+            {{#if (and template.showTax (and invoice.vatEnabled (gt invoice.taxTotal 0)))}}<th class="text-right" style="text-align: right !important; width: 90px; padding: 9px 10px;">VAT %</th>{{/if}}
+            <th class="text-right" style="text-align: right !important; width: 140px; padding: 9px 10px;">Price</th>
           </tr>
         </thead>
         <tbody>
           {{#each invoice.items}}
             <tr>
-              <td><strong>{{this.description}}</strong></td>
-              <td class="text-center">{{this.quantity}}</td>
-              <td class="text-right">{{formatCurrency this.unitPrice ../invoice.currency}}</td>
+              <td style="text-align: left; padding: 10px;"><strong>{{this.description}}</strong></td>
               {{#if ../template.showDiscount}}
-                <td class="text-right">{{formatCurrency this.discount ../invoice.currency}}</td>
+                <td class="text-right" style="text-align: right !important; width: 120px; padding: 10px;">{{formatCurrency this.discount ../invoice.currency}}</td>
               {{/if}}
-              {{#if ../template.showTax}}
-                <td class="text-right">{{#if this.vatRate}}{{this.vatRate}}%{{else}}15%{{/if}}</td>
+              {{#if (and ../template.showTax (and ../invoice.vatEnabled (gt ../invoice.taxTotal 0)))}}
+                <td class="text-right" style="text-align: right !important; width: 90px; padding: 10px;">{{#if this.vatRate}}{{this.vatRate}}%{{else}}15%{{/if}}</td>
               {{/if}}
-              <td class="text-right" style="font-weight: 700;">{{formatCurrency this.total ../invoice.currency}}</td>
+              <td class="text-right" style="text-align: right !important; width: 140px; font-weight: 700; padding: 10px;">{{formatCurrency this.unitPrice ../invoice.currency}}</td>
             </tr>
           {{/each}}
         </tbody>
@@ -905,16 +897,20 @@ const BASE_HTML_TEMPLATE = `
     {{#if (eq template.theme "sidebar")}}
       <!-- Left column bank info / notes inside sidebar page bottom -->
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
-        <div class="payment-instructions">
-          <h5>Bank Transfer & Payment Options</h5>
-          {{#if business.bankName}}
-            <div class="bank-detail-row"><span style="color: #64748B;">Bank:</span> <strong>{{business.bankName}}</strong></div>
-            <div class="bank-detail-row"><span style="color: #64748B;">Account:</span> <strong>{{maskAccount business.accountNumber}}</strong></div>
-          {{/if}}
-          {{#if business.bkashMerchant}}
-            <div style="margin-top: 5px; font-size: 9px;">bKash: {{business.bkashMerchant}}</div>
-          {{/if}}
-        </div>
+        {{#if (eq template.showBankDetails false)}}
+          <div></div>
+        {{else}}
+          <div class="payment-instructions">
+            <h5>Bank Transfer & Payment Options</h5>
+            {{#if business.bankName}}
+              <div class="bank-detail-row"><span style="color: #64748B;">Bank:</span> <strong>{{business.bankName}}</strong></div>
+              <div class="bank-detail-row"><span style="color: #64748B;">Account:</span> <strong>{{maskAccount business.accountNumber}}</strong></div>
+            {{/if}}
+            {{#if business.bkashMerchant}}
+              <div style="margin-top: 5px; font-size: 9px;">bKash: {{business.bkashMerchant}}</div>
+            {{/if}}
+          </div>
+        {{/if}}
         <div class="summary-box">
           <div class="summary-row">
             <span>Subtotal:</span>
@@ -941,6 +937,9 @@ const BASE_HTML_TEMPLATE = `
             <h5>Notes:</h5>
             <p>{{invoice.notes}}</p>
           {{/if}}
+          <div style="font-size: 9px; color: #64748B; font-style: italic; margin-top: 6px;">
+            * This is a computer-generated invoice, no signature is required.
+          </div>
         </div>
         <div class="validation-box">
           {{#if template.showSignature}}
@@ -958,11 +957,15 @@ const BASE_HTML_TEMPLATE = `
     {{else if (eq template.theme "minimal")}}
       <!-- Minimalist payment/totals -->
       <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-top: 15px; align-items: start;">
-        <div class="payment-instructions" style="background: transparent; border: none; padding: 0;">
-          {{#if business.bankName}}
-            <p style="font-size: 10px; color: #64748B;">Bank Info: {{business.bankName}} / A/C: {{maskAccount business.accountNumber}}</p>
-          {{/if}}
-        </div>
+        {{#if (eq template.showBankDetails false)}}
+          <div></div>
+        {{else}}
+          <div class="payment-instructions" style="background: transparent; border: none; padding: 0;">
+            {{#if business.bankName}}
+              <p style="font-size: 10px; color: #64748B;">Bank Info: {{business.bankName}} / A/C: {{maskAccount business.accountNumber}}</p>
+            {{/if}}
+          </div>
+        {{/if}}
         <div class="summary-box" style="border: none; padding: 0;">
           <div class="summary-row">
             <span>Amount Paid:</span>
@@ -982,16 +985,20 @@ const BASE_HTML_TEMPLATE = `
       <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; padding: 0 24px 20px;">
         <!-- Left: Payment details & signature -->
         <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
-          <div class="payment-instructions" style="flex: 1;">
-            <h5>Bank Transfer & Payment Options</h5>
-            {{#if business.bankName}}
-              <div class="bank-detail-row"><span style="color: #64748B;">Bank Name:</span> <strong>{{business.bankName}}</strong></div>
-              <div class="bank-detail-row"><span style="color: #64748B;">Account No:</span> <strong>{{maskAccount business.accountNumber}}</strong></div>
-            {{/if}}
-            {{#if business.bkashMerchant}}
-              <div style="margin-top: 5px;"><span class="mfs-pill">bKash: {{business.bkashMerchant}}</span></div>
-            {{/if}}
-          </div>
+          {{#if (eq template.showBankDetails false)}}
+            <div style="flex: 1;"></div>
+          {{else}}
+            <div class="payment-instructions" style="flex: 1;">
+              <h5>Bank Transfer & Payment Options</h5>
+              {{#if business.bankName}}
+                <div class="bank-detail-row"><span style="color: #64748B;">Bank Name:</span> <strong>{{business.bankName}}</strong></div>
+                <div class="bank-detail-row"><span style="color: #64748B;">Account No:</span> <strong>{{maskAccount business.accountNumber}}</strong></div>
+              {{/if}}
+              {{#if business.bkashMerchant}}
+                <div style="margin-top: 5px;"><span class="mfs-pill">bKash: {{business.bkashMerchant}}</span></div>
+              {{/if}}
+            </div>
+          {{/if}}
           
           <div style="margin-top: 25px; width: 140px; text-align: center;">
             <div style="font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 15px; color: #1e2d42; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px;">
@@ -1332,17 +1339,19 @@ const BASE_HTML_TEMPLATE = `
             <span style="font-weight: 600;">{{formatCurrency invoice.subtotal invoice.currency}}</span>
           </div>
 
-          {{#if template.showDiscount}}
+          {{#if (and template.showDiscount (gt invoice.discountTotal 0))}}
             <div class="summary-row">
               <span>Discount:</span>
               <span style="font-weight: 600; color: #16A34A;">- {{formatCurrency invoice.discountTotal invoice.currency}}</span>
             </div>
           {{/if}}
 
-          <div class="summary-row">
-            <span>VAT / TAX Total:</span>
-            <span style="font-weight: 600;">+ {{formatCurrency invoice.taxTotal invoice.currency}}</span>
-          </div>
+          {{#if (and invoice.vatEnabled (gt invoice.taxTotal 0))}}
+            <div class="summary-row">
+              <span>VAT / TAX Total:</span>
+              <span style="font-weight: 600;">+ {{formatCurrency invoice.taxTotal invoice.currency}}</span>
+            </div>
+          {{/if}}
 
           {{#if (gt invoice.shipping 0)}}
             <div class="summary-row">
@@ -1356,43 +1365,27 @@ const BASE_HTML_TEMPLATE = `
             <span>{{formatCurrency invoice.grandTotal invoice.currency}}</span>
           </div>
 
-          <div class="summary-row due-amount" style="font-size: 12.5px; font-weight: 800; color: #DC2626; padding-top: 5px; display: flex; justify-content: space-between;">
-            <span>Amount Due:</span>
-            <span>{{formatCurrency invoice.dueAmount invoice.currency}}</span>
-          </div>
+          {{#if (gt invoice.dueAmount 0)}}
+            <div class="summary-row due-amount" style="font-size: 12.5px; font-weight: 800; color: #DC2626; padding-top: 5px; display: flex; justify-content: space-between;">
+              <span>Amount Due:</span>
+              <span>{{formatCurrency invoice.dueAmount invoice.currency}}</span>
+            </div>
+          {{/if}}
         </div>
       </div>
     </div> <!-- end invoice-body-content -->
 
     <div class="invoice-footer-stuck">
-      <!-- Stamp & Signature Footer (Receiver Signature Left / Authorized Signatory Right) -->
-      <div class="footer-validation" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; padding-top: 15px; border-top: 1px solid #E2E8F0;">
-        <!-- Customer / Receiver Signature Block (LEFT) -->
-        <div class="sig-container" style="text-align: center; min-width: 140px;">
-          <div style="height: 35px;"></div>
-          <div class="signature-line" style="border-top: 2px solid #cbd5e1; width: 130px; margin: 0 auto 4px auto;"></div>
-          <div class="val-label" style="font-size: 9.5px; font-weight: 900; color: #334155; text-transform: uppercase; letter-spacing: 0.5px;">Customer / Received By</div>
-        </div>
-
-        <div style="display: flex; gap: 24px; align-items: flex-end;">
-          {{#if business.stampUrl}}
-            <div class="seal-container" style="text-align: center;">
-              <img src="{{business.stampUrl}}" class="validation-img" alt="Official Seal" />
-              <div class="val-label" style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase;">Company Seal</div>
-            </div>
-          {{/if}}
-
-          {{#if template.showSignature}}
-            <div class="sig-container" style="text-align: center; min-width: 140px;">
-              {{#if business.signatureUrl}}
-                <img src="{{business.signatureUrl}}" class="validation-img" alt="Authorized Signature" />
-              {{else}}
-                <div style="height: 35px;"></div>
-              {{/if}}
-              <div class="signature-line" style="border-top: 2px solid {{template.primaryColor}}; width: 130px; margin: 0 auto 4px auto;"></div>
-              <div class="val-label" style="font-size: 9.5px; font-weight: 900; color: #334155; text-transform: uppercase; letter-spacing: 0.5px;">Authorized Signatory</div>
-            </div>
-          {{/if}}
+      <!-- Stamp & Computer-generated Disclaimer Footer (Centered, No Signature Required) -->
+      <div class="footer-validation" style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid #E2E8F0; text-align: center;">
+        {{#if business.stampUrl}}
+          <div class="seal-container" style="text-align: center; margin-bottom: 6px;">
+            <img src="{{business.stampUrl}}" class="validation-img" alt="Official Seal" />
+            <div class="val-label" style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase;">Company Seal</div>
+          </div>
+        {{/if}}
+        <div style="font-size: 10px; color: #64748B; font-style: italic; font-weight: 500; letter-spacing: 0.2px;">
+          This is a computer-generated invoice, no signature is required.
         </div>
       </div>
     {{/if}}

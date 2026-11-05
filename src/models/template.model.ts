@@ -14,6 +14,7 @@ export interface IInvoiceTemplate extends Document {
   showTerms: boolean;
   showTax: boolean;
   showDiscount: boolean;
+  showBankDetails: boolean;
   termsText?: string;
   notesText?: string;
   createdAt: Date;
@@ -34,6 +35,7 @@ const InvoiceTemplateSchema = new Schema<IInvoiceTemplate>(
     showTerms: { type: Boolean, default: true },
     showTax: { type: Boolean, default: true },
     showDiscount: { type: Boolean, default: true },
+    showBankDetails: { type: Boolean, default: true },
     termsText: { type: String, default: null },
     notesText: { type: String, default: null },
   },

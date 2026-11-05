@@ -17,6 +17,7 @@ export const updateTemplateSchema = z.object({
   showTerms: z.boolean().optional(),
   showTax: z.boolean().optional(),
   showDiscount: z.boolean().optional(),
+  showBankDetails: z.boolean().optional(),
   termsText: z.string().optional(),
   notesText: z.string().optional(),
 });

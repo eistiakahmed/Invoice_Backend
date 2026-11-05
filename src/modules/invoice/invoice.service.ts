@@ -76,6 +76,9 @@ export class InvoiceService {
       nagadMerchant: dto.nagadMerchant,
       transactionId: dto.transactionId,
       billedBy: (dto as any).billedBy,
+      showBankDetails: (dto as any).showBankDetails !== undefined ? (dto as any).showBankDetails : true,
+      showBIN: (dto as any).showBIN !== undefined ? (dto as any).showBIN : true,
+      showTIN: (dto as any).showTIN !== undefined ? (dto as any).showTIN : true,
       items: calc.items,
     });
 
@@ -428,6 +431,9 @@ export class InvoiceService {
       nagadMerchant: dto.nagadMerchant !== undefined ? dto.nagadMerchant : existing.nagadMerchant,
       transactionId: dto.transactionId !== undefined ? dto.transactionId : existing.transactionId,
       billedBy: (dto as any).billedBy !== undefined ? (dto as any).billedBy : (existing as any).billedBy,
+      showBankDetails: (dto as any).showBankDetails !== undefined ? (dto as any).showBankDetails : (existing as any).showBankDetails,
+      showBIN: (dto as any).showBIN !== undefined ? (dto as any).showBIN : (existing as any).showBIN,
+      showTIN: (dto as any).showTIN !== undefined ? (dto as any).showTIN : (existing as any).showTIN,
     };
 
     if (dto.items && dto.items.length > 0) {

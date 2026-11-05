@@ -43,6 +43,9 @@ export interface IInvoiceResponse {
   nagadMerchant?: string | null;
   transactionId?: string | null;
   billedBy?: string | null;
+  showBankDetails?: boolean;
+  showBIN?: boolean;
+  showTIN?: boolean;
   items: IInvoiceItemData[];
   client?: IClientResponse | null;
   business?: IBusinessResponse | null;

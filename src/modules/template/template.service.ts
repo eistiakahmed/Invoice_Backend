@@ -14,6 +14,7 @@ export class TemplateService {
     showTerms: true,
     showTax: true,
     showDiscount: true,
+    showBankDetails: true,
   };
 
   static async getTemplateConfig(businessId: string) {

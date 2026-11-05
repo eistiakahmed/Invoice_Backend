@@ -43,6 +43,9 @@ export interface IInvoice extends Document {
   nagadMerchant?: string;
   transactionId?: string;
   billedBy?: string;
+  showBankDetails?: boolean;
+  showBIN?: boolean;
+  showTIN?: boolean;
   items: IInvoiceItem[];
   createdAt: Date;
   updatedAt: Date;
@@ -102,6 +105,9 @@ const InvoiceSchema = new Schema<IInvoice>(
     nagadMerchant: { type: String, default: null },
     transactionId: { type: String, default: null },
     billedBy: { type: String, default: null },
+    showBankDetails: { type: Boolean, default: true },
+    showBIN: { type: Boolean, default: true },
+    showTIN: { type: Boolean, default: true },
     items: [InvoiceItemSchema],
   },
   {

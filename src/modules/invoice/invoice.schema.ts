@@ -38,6 +38,9 @@ export const createInvoiceSchema = z
     nagadMerchant: z.string().optional(),
     transactionId: z.string().optional(),
     billedBy: z.string().optional(),
+    showBankDetails: z.boolean().optional(),
+    showBIN: z.boolean().optional(),
+    showTIN: z.boolean().optional(),
   })
   .refine(
     (data) => {
@@ -77,6 +80,9 @@ export const updateInvoiceSchema = z.object({
   nagadMerchant: z.string().optional(),
   transactionId: z.string().optional(),
   billedBy: z.string().optional(),
+  showBankDetails: z.boolean().optional(),
+  showBIN: z.boolean().optional(),
+  showTIN: z.boolean().optional(),
 });
 
 export const updateInvoiceStatusSchema = z.object({

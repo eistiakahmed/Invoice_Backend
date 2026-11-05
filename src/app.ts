@@ -78,7 +78,7 @@ app.use('/api/v1/businesses/:businessId/pdf', pdfRoutes);
 // Root & Health Check Endpoint
 app.all('/', (req: Request, res: Response) => {
   return ResponseUtil.success(res, {
-    message: 'NTechEdge Invoice Generator SaaS API is live!',
+    message: 'Deshio Invoice SaaS API is live!',
     data: { status: 'healthy', version: '1.0.0' }
   });
 });
